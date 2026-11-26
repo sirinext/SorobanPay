@@ -16,6 +16,9 @@ use crate::storage::{
 /// Maximum number of subscribers allowed in a single `batch_execute_payment` call.
 pub const BATCH_MAX_SIZE: u32 = 50;
 
+/// Maximum allowable subscription grace period: 30 days (2,592,000 seconds) (#1603).
+pub const MAX_GRACE_PERIOD: u64 = 2_592_000;
+
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
 #[inline]
@@ -527,6 +530,13 @@ impl SubscriptionProtocol {
         }
         if interval > 31_536_000 {
             return Err(ContractError::IntervalTooLong);
+        }
+
+        // Enforce maximum grace period bound (#1603)
+        if let Some(gp) = grace_period {
+            if gp > MAX_GRACE_PERIOD || gp > interval {
+                return Err(ContractError::GracePeriodTooLong);
+            }
         }
 
         // Allowance validation (#346).
@@ -1262,3 +1272,6 @@ mod regression_tests;
 
 #[cfg(test)]
 mod pause_resume_tests;
+
+#[cfg(test)]
+mod max_grace_period_tests;

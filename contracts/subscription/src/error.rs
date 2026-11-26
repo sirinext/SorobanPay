@@ -41,4 +41,6 @@ pub enum ContractError {
     NotInitialized        = 17,
     /// Error code 19: subscription grace period has not elapsed.
     GracePeriodNotElapsed = 19,
+    /// Error code 22: configured grace period exceeds safe maximum bound (#1603).
+    GracePeriodTooLong    = 22,
 }
